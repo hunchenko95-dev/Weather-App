@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skyvault — Weather App</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div class="noise"></div>
+  <div class="bg-gradient" id="bgGradient"></div>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="15" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 20 Q12 14 16 18 Q20 22 24 16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <circle cx="16" cy="10" r="3" fill="currentColor" opacity="0.6"/>
+        </svg>
+        <span>Skyvault</span>
+      </div>
+      <div class="header-time" id="headerTime"></div>
+    </header>
+
+    <!-- Search -->
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input
+          type="text"
+          id="cityInput"
+          placeholder="Search city..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="searchBtn" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-msg" id="errorMsg">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span id="errorText">City not found. Please try again.</span>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span>Fetching weather data…</span>
+    </div>
+
+    <!-- Main Weather Card -->
+    <main class="weather-card" id="weatherCard">
+
+      <div class="card-top">
+        <div class="location-block">
+          <h1 class="city-name" id="cityName">—</h1>
+          <p class="country" id="countryName">—</p>
+          <p class="date-label" id="dateLabel">—</p>
+        </div>
+        <div class="weather-icon-wrap">
+          <img id="weatherIcon" src="" alt="weather icon" class="weather-icon" />
+          <p class="condition" id="condition">—</p>
+        </div>
+      </div>
+
+      <div class="temp-display">
+        <span class="temp-value" id="tempValue">—</span>
+        <div class="temp-toggle">
+          <button class="unit-btn active" id="btnC" data-unit="C">°C</button>
+          <button class="unit-btn" id="btnF" data-unit="F">°F</button>
+        </div>
+      </div>
+
+      <div class="feels-like">Feels like <span id="feelsLike">—</span></div>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2a7 7 0 0 1 7 7c0 5.25-7 13-7 13S5 14.25 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-val" id="humidity">—</span>
+            <span class="stat-label">Humidity</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-val" id="windSpeed">—</span>
+            <span class="stat-label">Wind</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-val" id="pressure">—</span>
+            <span class="stat-label">Pressure</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3v1m0 16v1M4.22 4.22l.7.7m12.72 12.72.7.7M3 12h1m16 0h1M4.22 19.78l.7-.7M18.36 5.64l.7-.7"/>
+              <circle cx="12" cy="12" r="4"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-val" id="visibility">—</span>
+            <span class="stat-label">Visibility</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sun Times -->
+      <div class="sun-row">
+        <div class="sun-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            <circle cx="12" cy="12" r="4"/>
+          </svg>
+          <div>
+            <span class="sun-label">Sunrise</span>
+            <span class="sun-time" id="sunrise">—</span>
+          </div>
+        </div>
+        <div class="sun-divider"></div>
+        <div class="sun-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/>
+          </svg>
+          <div>
+            <span class="sun-label">Sunset</span>
+            <span class="sun-time" id="sunset">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Min/Max -->
+      <div class="minmax-row">
+        <div class="minmax-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12l10-10 10 10"/></svg>
+          <span>Max</span>
+          <strong id="tempMax">—</strong>
+        </div>
+        <div class="minmax-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V2M2 12l10 10 10-10"/></svg>
+          <span>Min</span>
+          <strong id="tempMin">—</strong>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- API Key Banner -->
+    <div class="api-banner" id="apiBanner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      <span>Set your API key in <code>app.js</code> — <code>const API_KEY = 'your_key'</code></span>
+    </div>
+
+    <footer class="footer">
+      Powered by <a href="https://openweathermap.org" target="_blank" rel="noopener">OpenWeatherMap</a>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
